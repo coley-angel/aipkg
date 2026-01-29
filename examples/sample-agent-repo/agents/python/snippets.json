@@ -1,0 +1,33 @@
+{
+  "snippets": {
+    "class": {
+      "prefix": "class",
+      "body": [
+        "class ${1:ClassName}:",
+        "    \"\"\"${2:Class description}\"\"\"",
+        "    ",
+        "    def __init__(self, ${3:param}):",
+        "        self.${3:param} = ${3:param}",
+        "    ",
+        "    def ${4:method_name}(self):",
+        "        \"\"\"${5:Method description}\"\"\"",
+        "        pass"
+      ]
+    },
+    "function": {
+      "prefix": "def",
+      "body": [
+        "def ${1:function_name}(${2:param}: ${3:type}) -> ${4:return_type}:",
+        "    \"\"\"${5:Function description}",
+        "    ",
+        "    Args:",
+        "        ${2:param}: ${6:Parameter description}",
+        "    ",
+        "    Returns:",
+        "        ${7:Return value description}",
+        "    \"\"\"",
+        "    ${8:pass}"
+      ]
+    }
+  }
+}

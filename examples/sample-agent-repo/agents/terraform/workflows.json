@@ -1,0 +1,29 @@
+{
+  "workflows": [
+    {
+      "name": "terraform-init",
+      "description": "Initialize Terraform working directory",
+      "steps": [
+        "terraform init",
+        "terraform validate"
+      ]
+    },
+    {
+      "name": "terraform-plan",
+      "description": "Create and review execution plan",
+      "steps": [
+        "terraform fmt -check",
+        "terraform validate",
+        "terraform plan -out=tfplan"
+      ]
+    },
+    {
+      "name": "terraform-apply",
+      "description": "Apply Terraform changes",
+      "steps": [
+        "terraform plan -out=tfplan",
+        "terraform apply tfplan"
+      ]
+    }
+  ]
+}

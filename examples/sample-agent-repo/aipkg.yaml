@@ -1,0 +1,92 @@
+version: "1.0"
+
+# Define IDE-specific paths and file mappings
+ides:
+  vscode:
+    name: "VSCode"
+    base_path: "~/.vscode"
+    file_mappings:
+      rules: "~/.cascade/rules.md"
+      workflows: "~/.vscode/workflows.json"
+      snippets: "~/.vscode/snippets.json"
+      context: "~/.cascade/context.md"
+  
+  claude:
+    name: "Claude Desktop"
+    base_path: "~/Library/Application Support/Claude"
+    file_mappings:
+      rules: "~/Library/Application Support/Claude/rules.md"
+      context: "~/Library/Application Support/Claude/context.md"
+      prompts: "~/Library/Application Support/Claude/prompts.md"
+  
+  windsurf:
+    name: "Windsurf"
+    base_path: "~/.windsurf"
+    file_mappings:
+      rules: "~/.windsurf/cascade/rules.md"
+      workflows: "~/.windsurf/workflows.json"
+      context: "~/.windsurf/cascade/context.md"
+
+# Define agents and their files
+agents:
+  terraform_agents:
+    name: "terraform_agents"
+    description: "Terraform development agent with IaC best practices"
+    version: "1.0.0"
+    files:
+      - source_path: "agents/terraform/rules.md"
+        dest_path: "~/.cascade/rules/terraform.md"
+        ide: "vscode"
+        description: "Terraform coding standards for VSCode"
+      - source_path: "agents/terraform/rules.md"
+        dest_path: "~/.windsurf/cascade/rules/terraform.md"
+        ide: "windsurf"
+        description: "Terraform coding standards for Windsurf"
+      - source_path: "agents/terraform/workflows.json"
+        dest_path: "~/.vscode/workflows/terraform.json"
+        ide: "vscode"
+        description: "Terraform workflow automation"
+      - source_path: "agents/terraform/context.md"
+        dest_path: "~/.cascade/context/terraform.md"
+        ide: "vscode"
+        description: "Terraform development context for VSCode"
+      - source_path: "agents/terraform/context.md"
+        dest_path: "~/.windsurf/cascade/context/terraform.md"
+        ide: "windsurf"
+        description: "Terraform development context for Windsurf"
+  
+  python_dev:
+    name: "python_dev"
+    description: "Python development agent with modern best practices"
+    version: "1.0.0"
+    files:
+      - source_path: "agents/python/rules.md"
+        dest_path: "~/.cascade/rules/python.md"
+        ide: "vscode"
+        description: "Python coding standards for VSCode"
+      - source_path: "agents/python/snippets.json"
+        dest_path: "~/.vscode/snippets/python.json"
+        ide: "vscode"
+        description: "Python code snippets"
+  
+  kubernetes_ops:
+    name: "kubernetes_ops"
+    description: "Kubernetes operations and deployment agent"
+    version: "1.0.0"
+    files:
+      - source_path: "agents/kubernetes/context.md"
+        dest_path: "~/.cascade/context/kubernetes.md"
+        ide: "vscode"
+        description: "Kubernetes operational context for VSCode"
+      - source_path: "agents/kubernetes/rules.md"
+        dest_path: "~/.cascade/rules/kubernetes.md"
+        ide: "vscode"
+        description: "Kubernetes best practices for VSCode"
+      - source_path: "agents/kubernetes/context.md"
+        dest_path: "~/.windsurf/cascade/context/kubernetes.md"
+        ide: "windsurf"
+        description: "Kubernetes operational context for Windsurf"
+      - source_path: "agents/kubernetes/rules.md"
+        dest_path: "~/.windsurf/cascade/rules/kubernetes.md"
+        ide: "windsurf"
+        description: "Kubernetes best practices for Windsurf"
