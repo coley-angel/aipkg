@@ -13,15 +13,40 @@ A powerful CLI tool for managing AI agent configurations across multiple IDEs (V
 
 ## Installation
 
+### Option 1: Install from GitHub
+
+```bash
+# Install directly from GitHub using uv (after repo is public)
+uv tool install git+https://github.com/coley-angel/aipkg.git
+
+# Verify installation
+aipkg --version
+```
+
+### Option 2: Install from Source (Recommended for Development)
+
 ```bash
 # Clone the repository
-cd aipkgPackage
+git clone https://github.com/coley-angel/aipkg.git
+cd aipkg
 
 # Install with uv
-uv pip install -e .
+uv sync
 
-# Or install dependencies
-uv pip install click pyyaml gitpython rich pydantic
+# Run directly with uv
+uv run aipkg --help
+
+# Or install as a tool
+uv tool install .
+```
+
+### Option 3: Run Without Installing
+
+```bash
+# Clone and run directly
+git clone https://github.com/coley-angel/aipkg.git
+cd aipkg
+uv run aipkg --help
 ```
 
 ## Quick Start

@@ -26,9 +26,22 @@ class IDEConfig(BaseModel):
 class AgentFile(BaseModel):
     """Represents a single file in an agent configuration"""
     source_path: str
-    dest_path: str
+    dest_path: Optional[str] = None  # Legacy single path
+    dest_path_global: Optional[str] = None  # Global scope path
+    dest_path_workspace: Optional[str] = None  # Workspace scope path
     ide: Optional[str] = None
     description: Optional[str] = None
+    
+    def get_dest_path(self, scope: str = "global") -> str:
+        """Get destination path based on scope"""
+        if scope == "workspace" and self.dest_path_workspace:
+            return self.dest_path_workspace
+        if scope == "global" and self.dest_path_global:
+            return self.dest_path_global
+        # Fallback to legacy dest_path
+        if self.dest_path:
+            return self.dest_path
+        raise ValueError(f"No destination path configured for scope '{scope}'")
 
 
 class AgentDefinition(BaseModel):
@@ -62,6 +75,8 @@ class InstalledAgent(BaseModel):
     name: str
     version: str
     repository: str
+    scope: str = "global"  # "global" or "workspace"
+    workspace_path: Optional[str] = None  # Path to workspace if scope is workspace
     installed_files: Dict[str, List[str]] = Field(default_factory=dict)
     activated_at: str
 

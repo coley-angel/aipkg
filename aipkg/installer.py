@@ -8,6 +8,7 @@ from rich.console import Console
 from .models import AgentDefinition, IDEConfig, AgentFile
 from .repository import RepositoryManager
 from .config import ConfigManager
+from .workspace import WorkspaceDetector
 
 
 console = Console()
@@ -20,24 +21,61 @@ class AgentInstaller:
         self.config_manager = config_manager
         self.repo_manager = repo_manager
         self.home_dir = Path.home()
+        self.workspace_detector = WorkspaceDetector()
     
     def install_agent(
         self,
         agent_def: AgentDefinition,
         repo_name: str,
         ide_configs: Dict[str, IDEConfig],
-        force: bool = False
+        scope: str = "auto",
+        workspace_path: Optional[Path] = None,
+        force: bool = False,
+        gitignore: bool = True
     ) -> Dict[str, List[str]]:
-        """Install an agent's files to the appropriate IDE locations"""
+        """Install an agent's files to the appropriate IDE locations
+        
+        Args:
+            agent_def: Agent definition to install
+            repo_name: Repository name
+            ide_configs: IDE configurations
+            scope: Installation scope - "auto", "global", or "workspace"
+            workspace_path: Explicit workspace path (optional)
+            force: Force overwrite existing files
+            gitignore: Add .windsurf/ to .gitignore for workspace installs
+        """
         installed_files = {}
         state = self.config_manager.load_state()
         repo_config = state.repositories[repo_name]
         
+        # Determine scope and workspace
+        actual_scope, actual_workspace = self._determine_scope(scope, workspace_path)
+        
+        console.print(f"[cyan]Installation scope:[/cyan] {actual_scope}")
+        if actual_workspace:
+            console.print(f"[cyan]Workspace:[/cyan] {actual_workspace}")
+            
+            # Ensure workspace structure exists
+            self.workspace_detector.ensure_workspace_structure(actual_workspace)
+            
+            # Handle gitignore
+            if gitignore:
+                self.workspace_detector.add_to_gitignore(actual_workspace)
+                console.print("[green]✓[/green] Added .windsurf/ to .gitignore")
+        
         for agent_file in agent_def.files:
             try:
-                # Resolve destination path with ~ expansion
-                dest_path_str = agent_file.dest_path.replace("~", str(self.home_dir))
-                target_path = Path(dest_path_str).expanduser()
+                # Get destination path based on scope
+                dest_path_str = agent_file.get_dest_path(actual_scope)
+                
+                # Resolve path
+                if actual_scope == "workspace" and actual_workspace:
+                    # Workspace-relative path
+                    target_path = actual_workspace / dest_path_str
+                else:
+                    # Global path with ~ expansion
+                    dest_path_str = dest_path_str.replace("~", str(self.home_dir))
+                    target_path = Path(dest_path_str).expanduser()
                 
                 # Skip if file is IDE-specific and doesn't match
                 if agent_file.ide:
@@ -81,10 +119,49 @@ class AgentInstaller:
             agent_name=agent_def.name,
             version=agent_def.version,
             repository=repo_name,
+            scope=actual_scope,
+            workspace_path=str(actual_workspace) if actual_workspace else None,
             installed_files=installed_files
         )
         
         return installed_files
+    
+    def _determine_scope(
+        self, 
+        scope: str, 
+        workspace_path: Optional[Path]
+    ) -> tuple[str, Optional[Path]]:
+        """Determine actual scope and workspace path
+        
+        Returns:
+            (scope, workspace_path) tuple
+        """
+        if scope == "auto":
+            # Auto-detect workspace
+            detected_workspace = self.workspace_detector.detect_workspace()
+            if detected_workspace:
+                return ("workspace", detected_workspace)
+            else:
+                return ("global", None)
+        
+        elif scope == "workspace":
+            # Explicit workspace scope
+            if workspace_path:
+                return ("workspace", workspace_path)
+            
+            # Try to detect workspace
+            detected_workspace = self.workspace_detector.detect_workspace()
+            if not detected_workspace:
+                raise ValueError(
+                    "Not in a workspace. Use --scope global or run from a git repository/workspace."
+                )
+            return ("workspace", detected_workspace)
+        
+        elif scope == "global":
+            return ("global", None)
+        
+        else:
+            raise ValueError(f"Invalid scope: {scope}. Must be 'auto', 'global', or 'workspace'")
     
     def uninstall_agent(self, agent_name: str, keep_files: bool = False) -> bool:
         """Uninstall an agent and optionally remove its files"""

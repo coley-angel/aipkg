@@ -64,7 +64,9 @@ class ConfigManager:
         agent_name: str,
         version: str,
         repository: str,
-        installed_files: dict
+        installed_files: dict,
+        scope: str = "global",
+        workspace_path: Optional[str] = None
     ) -> None:
         """Track an installed agent"""
         state = self.load_state()
@@ -73,6 +75,8 @@ class ConfigManager:
             name=agent_name,
             version=version,
             repository=repository,
+            scope=scope,
+            workspace_path=workspace_path,
             installed_files=installed_files,
             activated_at=datetime.now().isoformat()
         )

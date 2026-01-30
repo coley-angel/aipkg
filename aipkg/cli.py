@@ -142,9 +142,12 @@ def list_agents(repo: str):
 @cli.command()
 @click.argument('agent_name')
 @click.option('--repo', help='Repository name (required if agent exists in multiple repos)')
+@click.option('--scope', type=click.Choice(['auto', 'global', 'workspace']), default='auto', 
+              help='Installation scope: auto (detect), global (all workspaces), or workspace (current only)')
 @click.option('--force', is_flag=True, help='Force installation, overwriting existing files')
 @click.option('--dry-run', is_flag=True, help='Show what would be installed without actually installing')
-def activate(agent_name: str, repo: str, force: bool, dry_run: bool):
+@click.option('--no-gitignore', is_flag=True, help='Do not add .windsurf/ to .gitignore for workspace installs')
+def activate(agent_name: str, repo: str, scope: str, force: bool, dry_run: bool, no_gitignore: bool):
     """Activate an agent configuration"""
     config_manager = ConfigManager()
     repo_manager = RepositoryManager(config_manager.cache_dir)
@@ -229,7 +232,14 @@ def activate(agent_name: str, repo: str, force: bool, dry_run: bool):
     console.print("\n[bold]Installing agent...[/bold]\n")
     
     try:
-        installed_files = installer.install_agent(agent_def, target_repo, ide_configs, force)
+        installed_files = installer.install_agent(
+            agent_def, 
+            target_repo, 
+            ide_configs, 
+            scope=scope,
+            force=force,
+            gitignore=not no_gitignore
+        )
         
         total_files = sum(len(files) for files in installed_files.values())
         console.print(f"\n[green]✓[/green] Agent '{agent_name}' activated successfully!")
@@ -291,15 +301,21 @@ def status():
     table = Table(title="Installed Agents")
     table.add_column("Agent", style="cyan")
     table.add_column("Version", style="green")
+    table.add_column("Scope", style="blue")
     table.add_column("Repository", style="blue")
     table.add_column("Files", style="yellow")
     table.add_column("Installed", style="magenta")
     
     for agent in state.installed_agents.values():
         total_files = sum(len(files) for files in agent.installed_files.values())
+        scope_display = agent.scope
+        if agent.scope == "workspace" and agent.workspace_path:
+            scope_display = f"workspace\n({Path(agent.workspace_path).name})"
+        
         table.add_row(
             agent.name,
             agent.version,
+            scope_display,
             agent.repository,
             str(total_files),
             agent.activated_at.split('T')[0]
@@ -321,9 +337,14 @@ def info(agent_name: str):
     
     agent = state.installed_agents[agent_name]
     
+    scope_info = f"[bold]Scope:[/bold] {agent.scope}\n"
+    if agent.scope == "workspace" and agent.workspace_path:
+        scope_info += f"[bold]Workspace:[/bold] {agent.workspace_path}\n"
+    
     console.print(Panel(
         f"[bold]Agent:[/bold] {agent.name}\n"
         f"[bold]Version:[/bold] {agent.version}\n"
+        f"{scope_info}"
         f"[bold]Repository:[/bold] {agent.repository}\n"
         f"[bold]Installed:[/bold] {agent.activated_at}",
         title="Agent Information",
